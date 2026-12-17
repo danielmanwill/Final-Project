@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uno Table</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Top bar: only visible while logged in. Holds the universal Menu + Logout buttons. -->
+  <header id="topbar" class="topbar" hidden>
+    <div class="topbar-left">
+      <span class="brand">Uno Table</span>
+      <span class="who">Playing as <span id="topbar-avatar" class="avatar-mini" aria-hidden="true"></span><strong id="topbar-user"></strong></span>
+    </div>
+    <nav class="topbar-right" aria-label="Always available">
+      <button type="button" class="btn btn-ghost" id="btn-menu">Main menu</button>
+      <button type="button" class="btn btn-danger" id="btn-logout">Log out</button>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- ===== LOGIN (shown at startup) ===== -->
+    <section id="screen-login" class="screen screen-auth">
+      <div class="hero-fan" aria-hidden="true">
+        <span class="fan-card c-red">7</span>
+        <span class="fan-card c-yellow">&#8856;</span>
+        <span class="fan-card c-green">+2</span>
+        <span class="fan-card c-blue">9</span>
+      </div>
+      <h1 class="title">Uno Table</h1>
+      <p class="lead">Sign in to take your seat.</p>
+
+      <form id="login-form" class="panel" novalidate>
+        <label class="field">
+          <span>Username</span>
+          <input type="text" id="login-username" autocomplete="off" maxlength="20" spellcheck="false">
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input type="password" id="login-password" autocomplete="new-password" maxlength="100">
+        </label>
+        <label class="check">
+          <input type="checkbox" id="remember">
+          <span>Remember username</span>
+        </label>
+        <div class="row">
+          <button type="submit" class="btn btn-primary" id="btn-login">Log in</button>
+          <button type="button" class="btn btn-secondary" id="btn-to-register">Create account</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===== CREATE ACCOUNT ===== -->
+    <section id="screen-register" class="screen screen-auth" hidden>
+      <h1 class="title small">New account</h1>
+      <p class="lead">Pick a name, a password, and the back of your cards.</p>
+
+      <form id="register-form" class="panel" novalidate>
+        <label class="field">
+          <span>Username</span>
+          <input type="text" id="reg-username" autocomplete="off" maxlength="20" spellcheck="false">
+          <small>3&ndash;20 letters, numbers or underscores</small>
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input type="password" id="reg-password" autocomplete="new-password" maxlength="100">
+          <small>At least 4 characters</small>
+        </label>
+
+        <fieldset class="backs">
+          <legend>Card back</legend>
+          <div id="back-options" class="back-options"></div>
+        </fieldset>
+
+        <div class="row">
+          <button type="submit" class="btn btn-primary" id="btn-create">Create account</button>
+          <button type="button" class="btn btn-secondary" id="btn-to-login">Back to login</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===== MAIN MENU ===== -->
+    <section id="screen-menu" class="screen" hidden>
+      <h1 class="title small">Main menu</h1>
+      <p class="lead">Choose where to go. Use the mouse, or Tab and Enter.</p>
+      <div class="tiles">
+        <button type="button" class="tile t-red" data-go="computer">
+          <strong>Computer battle</strong><span>Play against the house</span>
+        </button>
+        <button type="button" class="tile t-yellow" data-go="pvp">
+          <strong>Live battle</strong><span>Face another player</span>
+        </button>
+        <button type="button" class="tile t-green" data-go="leaderboard">
+          <strong>Leaderboards</strong><span>See who has the most wins</span>
+        </button>
+        <button type="button" class="tile t-blue" data-go="account">
+          <strong>Account details</strong><span>Your stats and card back</span>
+        </button>
+        <button type="button" class="tile t-red" data-go="inventory">
+          <strong>Inventory</strong><span>Everything you own</span>
+        </button>
+        <button type="button" class="tile t-yellow" data-go="store">
+          <strong>Store</strong><span>Spend your coins</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===== ACCOUNT DETAILS ===== -->
+    <section id="screen-account" class="screen" hidden>
+      <h1 class="title small">Account details</h1>
+      <div class="panel wide">
+        <div class="account-grid">
+          <div class="account-back">
+            <div id="acct-back"></div>
+            <span id="acct-back-name"></span>
+          </div>
+          <dl class="stats">
+            <div><dt>Username</dt><dd id="acct-username">&hellip;</dd></div>
+            <div><dt>Total wins</dt><dd id="acct-wins">&hellip;</dd></div>
+            <div><dt>Wins by mode</dt><dd id="acct-modes">&hellip;</dd></div>
+            <div><dt>Losses</dt><dd id="acct-losses">&hellip;</dd></div>
+            <div><dt>Leaderboard rank</dt><dd id="acct-rank">&hellip;</dd></div>
+            <div><dt>Coins</dt><dd id="acct-currency">&hellip;</dd></div>
+          </dl>
+        </div>
+        <div class="row">
+          <button type="button" class="btn btn-primary" data-go="menu">Close and return to menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== LEADERBOARD ===== -->
+    <section id="screen-leaderboard" class="screen" hidden>
+      <h1 class="title small">Leaderboards</h1>
+      <div class="panel wide">
+        <p id="lb-mode" class="lb-mode"></p>
+        <div class="table-wrap">
+          <table class="lb-table">
+            <thead><tr><th scope="col">Rank</th><th scope="col">Username</th><th scope="col">Total wins</th></tr></thead>
+            <tbody id="lb-body"></tbody>
+          </table>
+        </div>
+        <p id="lb-status" class="status" role="status"></p>
+        <div class="row">
+          <button type="button" class="btn btn-secondary" id="btn-lb-refresh">Refresh</button>
+          <button type="button" class="btn btn-primary" data-go="menu">Back to menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PLACEHOLDERS (built in later steps) ===== -->
+    <section id="screen-computer" class="screen screen-game" hidden>
+      <h1 class="title small">Computer battle</h1>
+      <p id="game-status" class="lead" role="status"></p>
+      <p id="game-notice" class="notice" role="alert" hidden></p>
+
+      <div class="table" id="table">
+        <div class="seat">
+          <div class="seat-label"><span id="opp-avatar" class="avatar-mini" aria-hidden="true"></span><span id="opp-name">Computer</span>: <span id="opp-count">0</span> cards <span id="opp-uno" class="uno-badge" hidden>UNO</span></div>
+          <div id="opp-hand" class="hand opp-hand"></div>
+        </div>
+
+        <div class="center">
+          <button type="button" id="draw-pile" class="pile draw-pile" aria-label="Draw pile">
+            <span class="layer l1 cardback"></span>
+            <span class="layer l2 cardback"></span>
+            <span class="layer l3 cardback"></span>
+            <span class="pile-count" id="draw-count">0</span>
+          </button>
+          <div id="discard-pile" class="pile discard-pile" aria-label="Discard pile"></div>
+          <div class="indicators">
+            <div class="ind"><span>Colour</span><div id="color-dot" class="color-dot"></div></div>
+            <div class="ind"><span>Direction</span><div id="direction" class="direction">&#8635;</div></div>
+          </div>
+        </div>
+
+        <div class="seat">
+          <div id="my-hand" class="hand my-hand"></div>
+          <div class="seat-label"><span id="my-avatar" class="avatar-mini" aria-hidden="true"></span>Your hand: <span id="my-count">0</span> cards</div>
+        </div>
+      </div>
+
+      <p id="game-flash" class="flash" aria-live="polite"></p>
+
+      <div class="row game-controls">
+        <button type="button" class="btn btn-primary" id="btn-uno" disabled>Uno!</button>
+        <button type="button" class="btn btn-secondary" id="btn-catch" disabled>Catch the computer</button>
+        <button type="button" class="btn btn-secondary" id="btn-keep" disabled>Keep the drawn card</button>
+        <button type="button" class="btn btn-secondary" id="btn-peek" disabled>Peek (0)</button>
+        <button type="button" class="btn btn-secondary" id="btn-redraw" disabled>Redraw (0)</button>
+      </div>
+      <p class="hint">Click a glowing card to play it (or press Tab then Enter). No playable card? Click the draw pile.
+        Say Uno before you play your second-to-last card. Peek and Redraw are single-use items from the store. Leaving the game counts as a loss.</p>
+
+      <div id="color-picker" class="overlay" hidden>
+        <div class="overlay-box">
+          <h2>Choose a colour</h2>
+          <div class="pick-row">
+            <button type="button" class="pick c-red" data-color="red">Red</button>
+            <button type="button" class="pick c-yellow" data-color="yellow">Yellow</button>
+            <button type="button" class="pick c-green" data-color="green">Green</button>
+            <button type="button" class="pick c-blue" data-color="blue">Blue</button>
+          </div>
+          <button type="button" class="btn btn-secondary" id="btn-pick-cancel">Cancel</button>
+        </div>
+      </div>
+
+      <div id="peek-overlay" class="overlay" hidden>
+        <div class="overlay-box wide-box">
+          <h2>The computer's hand</h2>
+          <div id="peek-cards" class="hand peek-cards"></div>
+          <div class="row center-row"><button type="button" class="btn btn-primary" id="btn-peek-close">Close</button></div>
+        </div>
+      </div>
+
+      <div id="result" class="overlay" hidden>
+        <div class="overlay-box">
+          <h2 id="result-title"></h2>
+          <p id="result-text"></p>
+          <div class="row center-row">
+            <button type="button" class="btn btn-primary" id="btn-again">Play again</button>
+            <button type="button" class="btn btn-secondary" id="btn-result-menu">Main menu</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="uno-banner" class="banner" hidden></div>
+    </section>
+    <section id="screen-pvp" class="screen" hidden>
+      <h1 class="title small">Live battle</h1>
+      <p class="lead">Play against another real player, right now.</p>
+      <div class="panel wide">
+        <p id="pvp-status" class="pvp-status" role="status">Connecting&hellip;</p>
+        <div class="row">
+          <button type="button" class="btn btn-primary" id="btn-queue" disabled>Find a match</button>
+          <button type="button" class="btn btn-secondary" id="btn-unqueue" hidden>Cancel search</button>
+          <button type="button" class="btn btn-ghost" data-go="menu">Back to menu</button>
+        </div>
+        <p class="hint left">Leaving a live battle on purpose counts as a loss. Losing your connection does not:
+          the game pauses for a short time so you can come back, and if you cannot, the game is cancelled with no win or loss for either player.</p>
+      </div>
+    </section>
+    <section id="screen-inventory" class="screen" hidden>
+      <h1 class="title small">Inventory</h1>
+      <p class="lead">Everything you own. Turn your cosmetics on or off here.</p>
+      <div id="inv-list"></div>
+      <p id="inv-status" class="status" role="status"></p>
+      <div class="row"><button type="button" class="btn btn-primary" data-go="menu">Back to menu</button></div>
+    </section>
+
+    <section id="screen-store" class="screen" hidden>
+      <h1 class="title small">Store</h1>
+      <p class="balance">Your coins: <strong id="store-balance">0</strong></p>
+      <div id="store-list"></div>
+      <p id="store-status" class="status" role="status"></p>
+      <div class="row"><button type="button" class="btn btn-primary" data-go="menu">Back to menu</button></div>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+  <script src="game.js"></script>
+  <script src="shop.js"></script>
+  <script src="pvp.js"></script>
+</body>
+</html>
